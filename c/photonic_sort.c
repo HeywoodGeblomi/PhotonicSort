@@ -665,10 +665,32 @@ static int ps_mergesort_generic(void *base, size_t n, size_t size, photonic_cmp_
         }
     free(tmp); return 0;
 }
+/* Full-neighbor checks for generic structure early-exit.
+ * Equals are allowed, matching photonic_is_sorted_i64 / ps_try_structure_verified.
+ * cmp is called as cmp(later, earlier), same convention as photonic_probe_generic. */
+static int ps_is_sorted_generic(const void *base, size_t n, size_t size, photonic_cmp_fn cmp) {
+    const char *a = (const char *)base;
+    for (size_t i = 1; i < n; ++i)
+        if (cmp(a + i * size, a + (i - 1) * size) < 0) return 0;
+    return 1;
+}
+static int ps_is_reverse_sorted_generic(const void *base, size_t n, size_t size, photonic_cmp_fn cmp) {
+    const char *a = (const char *)base;
+    for (size_t i = 1; i < n; ++i)
+        if (cmp(a + i * size, a + (i - 1) * size) > 0) return 0;
+    return 1;
+}
 int photonic_sort(void *base, size_t n, size_t size, photonic_cmp_fn cmp) {
     if (n <= 1 || size == 0) return 0;
     photonic_probe_t probe; photonic_probe_generic(base, n, size, cmp, &probe);
-    if (probe.direction_changes == 0 && probe.monotone_sign == 1) return 1;
-    if (probe.direction_changes == 0 && probe.monotone_sign == -1) { ps_reverse_generic(base, n, size); return 1; }
+    /* Structure early-exit only after O(n) verification (sample probe can false-positive). */
+    if (probe.direction_changes == 0 && probe.monotone_sign == 1) {
+        if (ps_is_sorted_generic(base, n, size, cmp)) return 1;
+    } else if (probe.direction_changes == 0 && probe.monotone_sign == -1) {
+        if (ps_is_reverse_sorted_generic(base, n, size, cmp)) {
+            ps_reverse_generic(base, n, size);
+            return 1;
+        }
+    }
     return ps_mergesort_generic(base, n, size, cmp) ? -1 : 2;
 }

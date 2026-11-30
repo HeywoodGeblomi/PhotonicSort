@@ -100,11 +100,11 @@ openssl dgst -sha256 c/photonic_sort.h
 python3 - <<'PY'
 import hashlib, pathlib
 files = [
-    ("photonic_sort.py", "2bbdd552e0782d07c5d5f5d72983331f21d41b376c6ad0f530352be97589e89c"),
+    ("photonic_sort.py", "ba2991bb6c577d476e902d1e2a9b3710054f330b16aafba27b321d54523c5132"),
     ("pyproject.toml", "2e250763a95d26346a8eaa888aabb691556b08465f7c370de06b00d7af9c375d"),
-    ("tests/test_photonic_sort.py", "03197caa57e33f92e6aecae8a82dc4e5aa4e8286c637121652de494c49238798"),
-    ("c/photonic_sort.c", "e4d4446e136b8b03c95dbb5a53ea4884db0351491a235e7c4e63eb4ad68ffb54"),
-    ("c/photonic_sort.h", "16b795d5150d59e4d0bcf5a16182be041f351a3e8d0ecdc1fb667814b348e622"),
+    ("tests/test_photonic_sort.py", "723a17423320ae6a157f154fc6fcb9390b421faf0154ccb9249d6486e344fbe5"),
+    ("c/photonic_sort.c", "fe59814929c6faa5aec52d2aedc7ab405ca6387f1c31decfb31acc1a16571276"),
+    ("c/photonic_sort.h", "7a1b051c044f7f763f331ed59032187693612389ccc477ec83d54b2738d2ba14"),
 ]
 for path, want in files:
     got = hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
@@ -145,19 +145,19 @@ Full PowerShell command sheet: [`SHA256_VERIFY_COMMANDS.md`](./SHA256_VERIFY_COM
 
 | Path | Role | Bytes @ pin |
 |------|------|------------:|
-| `photonic_sort.py` | Library + demo | 19688 |
+| `photonic_sort.py` | Library + demo | 19869 |
 | `pyproject.toml` | Packaging metadata (v1.0.1) | 1271 |
-| `tests/test_photonic_sort.py` | Unit tests (15 cases) | 3833 |
+| `tests/test_photonic_sort.py` | Unit tests (16 cases) | 7347 |
 
 ### 1.2 SHA-256 digests (full)
 
 ```
-2bbdd552e0782d07c5d5f5d72983331f21d41b376c6ad0f530352be97589e89c  photonic_sort.py
+ba2991bb6c577d476e902d1e2a9b3710054f330b16aafba27b321d54523c5132  photonic_sort.py
 2e250763a95d26346a8eaa888aabb691556b08465f7c370de06b00d7af9c375d  pyproject.toml
-03197caa57e33f92e6aecae8a82dc4e5aa4e8286c637121652de494c49238798  tests/test_photonic_sort.py
+723a17423320ae6a157f154fc6fcb9390b421faf0154ccb9249d6486e344fbe5  tests/test_photonic_sort.py
 ```
 
-These match both `main` (post-docs) and `841882d` (Python sources unchanged by C docs commits).
+These match current `main`. Digests at the `841882d` tag pin are unchanged in the section above.
 
 ### 1.3 Checksum verification
 
@@ -182,9 +182,9 @@ git show 841882d:tests/test_photonic_sort.py | sha256sum
 python3 - <<'PY'
 import hashlib, pathlib
 expected = {
-    "photonic_sort.py": "2bbdd552e0782d07c5d5f5d72983331f21d41b376c6ad0f530352be97589e89c",
+    "photonic_sort.py": "ba2991bb6c577d476e902d1e2a9b3710054f330b16aafba27b321d54523c5132",
     "pyproject.toml": "2e250763a95d26346a8eaa888aabb691556b08465f7c370de06b00d7af9c375d",
-    "tests/test_photonic_sort.py": "03197caa57e33f92e6aecae8a82dc4e5aa4e8286c637121652de494c49238798",
+    "tests/test_photonic_sort.py": "723a17423320ae6a157f154fc6fcb9390b421faf0154ccb9249d6486e344fbe5",
 }
 for path, want in expected.items():
     got = hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
@@ -199,7 +199,7 @@ PY
 Requires **Python 3.10+** (stdlib only; no `pip install` required to run demo/tests).
 
 ```bash
-# Unit tests (expect: Ran 15 tests … OK)
+# Unit tests (expect: Ran 16 tests … OK)
 python3 -m unittest discover -s tests -v
 
 # Marketing demo + self-check (expect: All correctness checks passed. / Become photonic.)
@@ -223,7 +223,7 @@ PY
 | Check | Pass criterion |
 |-------|----------------|
 | `sha256sum -c SHA256SUMS_python.txt` | all three lines `OK` |
-| `unittest discover` | `Ran 15 tests` · `OK` · exit 0 |
+| `unittest discover` | `Ran 16 tests` · `OK` · exit 0 |
 | `python3 photonic_sort.py` | table paths correct · `All correctness checks passed.` · exit 0 |
 | Sorted n=50000 path | near-instant structure exit (host-dependent ms) |
 
@@ -239,9 +239,11 @@ cd c && make clean all test && ./demo
 Primary C digests:
 
 ```
-e4d4446e136b8b03c95dbb5a53ea4884db0351491a235e7c4e63eb4ad68ffb54  c/photonic_sort.c
-16b795d5150d59e4d0bcf5a16182be041f351a3e8d0ecdc1fb667814b348e622  c/photonic_sort.h
+fe59814929c6faa5aec52d2aedc7ab405ca6387f1c31decfb31acc1a16571276  c/photonic_sort.c
+7a1b051c044f7f763f331ed59032187693612389ccc477ec83d54b2738d2ba14  c/photonic_sort.h
 ```
+
+Live-check on current `main` (`c/SHA256SUMS`). The `841882d` tag digests stay in the pin section above.
 
 Full C index: [`c/RELEASE_NOTES_v1.0.1-c.md`](./c/RELEASE_NOTES_v1.0.1-c.md)
 

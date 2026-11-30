@@ -320,12 +320,13 @@ def negative_time_early_exit(
 
     # O(n) pure-structure exits when the probe saw a single monotone chain
     # and no key transform is required (key would need re-evaluation).
+    # Verify every neighboring pair: the probe may have sampled only a stride.
     if key is None and probe.get("direction_changes", 1) == 0:
         sign = probe.get("monotone_sign", 0)
-        if sign == 1:
+        if sign == 1 and all(arr[i] >= arr[i - 1] for i in range(1, n)):
             # already non-decreasing
             return list(reversed(arr)) if reverse else list(arr)
-        if sign == -1:
+        if sign == -1 and all(arr[i] <= arr[i - 1] for i in range(1, n)):
             # already non-increasing → reverse yields non-decreasing
             return list(arr) if reverse else list(reversed(arr))
 
