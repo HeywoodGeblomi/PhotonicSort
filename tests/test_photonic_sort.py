@@ -6,11 +6,15 @@ import random
 import time
 import unittest
 
+import hashlib
+import struct
+
 from photonic_sort import (
     photonic_sort,
     photonic_probe,
     photonic_collapse,
     compute_ranks,
+    negative_time_early_exit,
     __version__,
 )
 
@@ -111,6 +115,86 @@ class TestPhotonicSort(unittest.TestCase):
         data = list(range(n, 0, -1))
         out = photonic_sort(data)
         self.assertEqual(out, list(range(1, n + 1)))
+
+    def test_sample_earlyexit_prereg_regression(self):
+        """PREREG_photonic_earlyexit_v1 inputs must come back fully sorted.
+
+        Generators and SHA-256 digests are locked to the prereg (n=8192).
+        """
+        n = 8192
+
+        def sha(a):
+            raw = b"".join(struct.pack("<q", int(x)) for x in a)
+            self.assertEqual(len(raw), n * 8)
+            return hashlib.sha256(raw).hexdigest()
+
+        # PY-ADV: a[i]=i except a[1]=8192. Python probe omits index 1 at n=8192.
+        py_adv = list(range(n))
+        py_adv[1] = n
+        self.assertEqual(py_adv[0], 0)
+        self.assertEqual(py_adv[1], 8192)
+        self.assertEqual(py_adv[2], 2)
+        self.assertEqual(py_adv[-1], 8191)
+        self.assertEqual(
+            sha(py_adv),
+            "8c921931aaf80833d4bf44c29418553bcde140a15e2fa35698b01a5f84f7923f",
+        )
+        py_adv_sorted = [0] + list(range(2, n)) + [n]
+        self.assertEqual(
+            sha(py_adv_sorted),
+            "e36bf4f3eb2b62dccdd8de405cfe9817d4e19cf7950cfda5c0b83ed11fd85946",
+        )
+        probe = photonic_probe(py_adv, key=None, sample_limit=4096)
+        out = negative_time_early_exit(py_adv, probe, key=None, reverse=False)
+        self.assertEqual(out, py_adv_sorted)
+        self.assertEqual(photonic_sort(py_adv), py_adv_sorted)
+
+        # C-ADV: last element is -1. Included here so both registered
+        # adversarial generators are in the Python test layout too.
+        c_adv = list(range(n))
+        c_adv[-1] = -1
+        self.assertEqual(
+            sha(c_adv),
+            "ec25450ee8f558be549fc9eb4bfb91fe6193bdeb8bc005fb4fc4685fc67e2706",
+        )
+        c_adv_sorted = [-1] + list(range(n - 1))
+        self.assertEqual(
+            sha(c_adv_sorted),
+            "cd8b7c3b39d7772689642147a76fa676e4ec414f408ef615ba2d1f062ec0f973",
+        )
+        probe = photonic_probe(c_adv, key=None, sample_limit=4096)
+        out = negative_time_early_exit(c_adv, probe, key=None, reverse=False)
+        self.assertEqual(out, c_adv_sorted)
+        self.assertEqual(photonic_sort(c_adv), c_adv_sorted)
+
+        # Shared control: already fully sorted 0..8191.
+        ctl = list(range(n))
+        self.assertEqual(
+            sha(ctl),
+            "d7c2866f911c21d6ef9dd404b53dd7516860ff6b088a5135b3b71c81442c0c9e",
+        )
+        probe = photonic_probe(ctl, key=None, sample_limit=4096)
+        out = negative_time_early_exit(ctl, probe, key=None, reverse=False)
+        self.assertEqual(out, ctl)
+        self.assertEqual(photonic_sort(ctl), ctl)
+
+        # Existing equal-element semantics: all-equal and non-decreasing
+        # / non-increasing-with-duplicates must still come back sorted.
+        equals = [7] * n
+        probe = photonic_probe(equals, key=None, sample_limit=4096)
+        self.assertEqual(negative_time_early_exit(equals, probe), equals)
+        self.assertEqual(photonic_sort(equals), equals)
+
+        nondec = [i // 2 for i in range(n)]
+        probe = photonic_probe(nondec, key=None, sample_limit=4096)
+        self.assertEqual(negative_time_early_exit(nondec, probe), nondec)
+        self.assertEqual(photonic_sort(nondec), nondec)
+
+        noninc = [(n - 1 - i) // 2 for i in range(n)]
+        expect_rev = sorted(noninc)
+        probe = photonic_probe(noninc, key=None, sample_limit=4096)
+        self.assertEqual(negative_time_early_exit(noninc, probe), expect_rev)
+        self.assertEqual(photonic_sort(noninc), expect_rev)
 
 
 if __name__ == "__main__":
