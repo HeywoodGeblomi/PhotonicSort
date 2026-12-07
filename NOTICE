@@ -1,0 +1,18 @@
+NOTICE — Third-party components
+================================
+
+The MIT License in LICENSE applies only to original PhotonicSort work
+(Copyright (c) 2026 Heywood Geblomi). It does not re-license third-party
+components. Third-party baselines (pdqsort, ska_sort, and other baselines used
+for comparison) retain their original licenses, and those licenses and
+copyright notices must be kept when their source is redistributed.
+
+1. pdqsort by Orson Peters
+   - zlib-style license; see the notice embedded in the pdqsort source.
+
+2. ska_sort by Malte Skarupke
+   - Boost Software License, Version 1.0
+     (http://www.boost.org/LICENSE_1_0.txt); see the notice embedded in the
+     ska_sort source.
+
+Other baselines keep the license stated in their own source files.

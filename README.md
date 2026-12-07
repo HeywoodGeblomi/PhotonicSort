@@ -7,6 +7,39 @@
 [![Release v1.6.0-sp.2](https://img.shields.io/badge/release-v1.6.0--sp.2-blue.svg)](https://github.com/HeywoodGeblomi/PhotonicSort/releases/tag/v1.6.0-sp.2)
 [![EXTERNAL-clean](https://img.shields.io/badge/EXTERNAL--clean-no%20χ-lightgrey.svg)](./NON_CLAIMS.md)
 
+This repository is a classical adaptive hybrid sorting library (C, C++, Python, and Rust bindings) that probes visible input metrics and then routes work through a menu of residual and library paths (including pdqsort and ska_sort).
+
+### Quickstart
+
+```bash
+# One-command reproduce path from this README:
+docker build -f reproduce/Dockerfile.sp -t photonic-sp .
+docker run --rm photonic-sp
+# Alternative, from the "Install & use" section (fetch pdqsort + ska_sort once, then include the header):
+#   #include <PhotonicSort/hybrid_residual_menu.hpp>
+```
+
+### Reproducible check
+
+| Check | Command | Expected | Recorded (date, host, commit) |
+| --- | --- | --- | --- |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+This README names a success line for the Docker path. Record whether that line appears, plus the image tag and commit, rather than restating earlier bench figures.
+
+### Non-claims
+
+The scope language already in this README, from its "Non-claims" section (see [`NON_CLAIMS.md`](./NON_CLAIMS.md) for the full list):
+
+> - Not a universal replacement for library pdq/ska/Timsort/std::sort outside the charged surface
+> - Gate is vs **pdq**; specialized may still win isolated cells
+> - Not a complexity theorem; path-(a) empirical package only
+> - EXTERNAL-clean visible metrics only — no χ
+
+---
+
 **Classical adaptive hybrid sorter on ordinary CPUs.** The name is branding only — not photonic hardware, not optical computing, not a joke. The engineering contribution is **Secondary Parity dual-evidence residual selection** (dual residual / residual talent) on finite arrays. See [`TECHNICAL_ARCH_DISCLOSURE.md`](./TECHNICAL_ARCH_DISCLOSURE.md) for reviewers and indexers.
 
 **Primary practical sorter of THE BEASTIE BOYZ.** EXTERNAL-clean (visible metrics only — no χ).
